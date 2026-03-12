@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Shop Billing - Customer Master</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f7f6; padding: 20px; }
+        .container { max-width: 600px; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin: auto; }
+        h2 { color: #333; text-align: center; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; background: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; }
+        button:hover { background: #218838; }
+        .customer-list { margin-top: 20px; width: 100%; border-collapse: collapse; }
+        .customer-list th, .customer-list td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        .customer-list th { background: #eee; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Shop Customer Master</h2>
+    
+    <div class="form-group">
+        <label>Customer Name</label>
+        <input type="text" id="custName" placeholder="Enter Name">
+    </div>
+    <div class="form-group">
+        <label>Mobile Number</label>
+        <input type="number" id="custMobile" placeholder="Enter Mobile">
+    </div>
+    <div class="form-group">
+        <label>GST Number</label>
+        <input type="text" id="custGst" placeholder="Enter GSTIN">
+    </div>
+    <div class="form-group">
+        <label>Address</label>
+        <input type="text" id="custAddress" placeholder="Enter City/Address">
+    </div>
+    
+    <button onclick="saveCustomer()">Add Customer to Ledger</button>
+
+    <h3>Saved Customers</h3>
+    <table class="customer-list" id="customerTable">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Mobile</th>
+                <th>GST</th>
+            </tr>
+        </thead>
+        <tbody>
+            </tbody>
+    </table>
+</div>
+
+<script>
+    function saveCustomer() {
+        let name = document.getElementById('custName').value;
+        let mobile = document.getElementById('custMobile').value;
+        let gst = document.getElementById('custGst').value;
+        
+        if(name == "" || mobile == "") {
+            alert("Bhai, Name aur Mobile toh daalo!");
+            return;
+        }
+
+        let table = document.getElementById('customerTable').getElementsByTagName('tbody')[0];
+        let newRow = table.insertRow();
+        
+        newRow.insertCell(0).innerHTML = name;
+        newRow.insertCell(1).innerHTML = mobile;
+        newRow.insertCell(2).innerHTML = gst;
+
+        // Form clear karne ke liye
+        document.getElementById('custName').value = "";
+        document.getElementById('custMobile').value = "";
+        document.getElementById('custGst').value = "";
+    }
+</script>
+
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Easy Billing - Sales Entry</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #eef2f3; padding: 10px; }
+        .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); max-width: 800px; margin: 20px auto; }
+        h2 { color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 10px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+        button { background: #3498db; color: white; padding: 12px; border: none; border-radius: 5px; cursor: pointer; width: 100%; font-weight: bold; }
+        button:hover { background: #2980b9; }
+        .table-container { overflow-x: auto; margin-top: 20px; }
+        table { width: 100%; border-collapse: collapse; background: white; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background: #34495e; color: white; }
+        .total-section { text-align: right; margin-top: 15px; font-size: 1.2em; font-weight: bold; color: #27ae60; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>New Sale Entry (Bill)</h2>
+    
+    <div class="grid">
+        <div>
+            <label>Customer Name</label>
+            <input type="text" id="billCustName" placeholder="Search or Enter Name">
+        </div>
+        <div>
+            <label>Date</label>
+            <input type="date" id="billDate">
+        </div>
+    </div>
+
+    <hr>
+
+    <div class="grid" style="grid-template-columns: 2fr 1fr 1fr;">
+        <div>
+            <label>Item Name</label>
+            <input type="text" id="itemName" placeholder="What did they buy?">
+        </div>
+        <div>
+            <label>Qty</label>
+            <input type="number" id="itemQty" value="1" oninput="calculateRow()">
+        </div>
+        <div>
+            <label>Rate</label>
+            <input type="number" id="itemRate" placeholder="Price" oninput="calculateRow()">
+        </div>
+    </div>
+    
+    <button onclick="addItem()">+ Add Item to Bill</button>
+
+    <div class="table-container">
+        <table id="billTable">
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Qty</th>
+                    <th>Rate</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                </tbody>
+        </table>
+    </div>
+
+    <div class="total-section">
+        Grand Total: ₹<span id="grandTotal">0</span>
+    </div>
+    
+    <button style="background: #27ae60; margin-top: 20px;" onclick="saveBill()">Finalize & Save Bill</button>
+</div>
+
+<script>
+    // Aaj ki date set karein automatically
+    document.getElementById('billDate').valueAsDate = new Date();
+
+    let totalAmount = 0;
+
+    function addItem() {
+        let name = document.getElementById('itemName').value;
+        let qty = parseFloat(document.getElementById('itemQty').value);
+        let rate = parseFloat(document.getElementById('itemRate').value);
+        
+        if(!name || !qty || !rate) {
+            alert("Bhai, saari details bhariye!");
+            return;
+        }
+
+        let rowTotal = qty * rate;
+        let table = document.getElementById('billTable').getElementsByTagName('tbody')[0];
+        let row = table.insertRow();
+        
+        row.insertCell(0).innerHTML = name;
+        row.insertCell(1).innerHTML = qty;
+        row.insertCell(2).innerHTML = "₹" + rate;
+        row.insertCell(3).innerHTML = "₹" + rowTotal;
+
+        totalAmount += rowTotal;
+        document.getElementById('grandTotal').innerText = totalAmount;
+
+        // Reset Item fields
+        document.getElementById('itemName').value = "";
+        document.getElementById('itemQty').value = "1";
+        document.getElementById('itemRate').value = "";
+    }
+
+    function saveBill() {
+        let customer = document.getElementById('billCustName').value;
+        if(!customer || totalAmount === 0) {
+            alert("Naam ya Items missing hain!");
+            return;
+        }
+        alert("Success! Bill for " + customer + " of ₹" + totalAmount + " has been recorded.");
+        location.reload(); // Refresh to start new bill
+    }
+</script>
+
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apni Shop - Ledger & Billing</title>
+    <style>
+        :root { --primary: #2c3e50; --secondary: #34495e; --success: #27ae60; --danger: #e74c3c; }
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; background: #f4f4f4; }
+        .nav { background: var(--primary); color: white; padding: 15px; text-align: center; font-weight: bold; }
+        .container { padding: 15px; max-width: 900px; margin: auto; }
+        .card { background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        input, select { width: 100%; padding: 10px; margin: 5px 0; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+        .btn { padding: 10px; border: none; border-radius: 5px; cursor: pointer; color: white; font-weight: bold; width: 100%; margin-top: 10px; }
+        .btn-save { background: var(--success); }
+        .btn-view { background: var(--secondary); }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 14px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background: #eee; }
+        .badge-sale { color: green; font-weight: bold; }
+        .badge-purchase { color: red; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="nav">MERA BILLING SOFTWARE (V1.0)</div>
+
+<div class="container">
+    <div class="card">
+        <h3>New Transaction Entry</h3>
+        <select id="transType">
+            <option value="Sale">Sale (Bikri)</option>
+            <option value="Purchase">Purchase (Khareed)</option>
+        </select>
+        <input type="text" id="custName" placeholder="Customer/Vendor Name">
+        <input type="text" id="itemName" placeholder="Item Name">
+        <input type="number" id="amount" placeholder="Total Amount (₹)">
+        <input type="date" id="date">
+        <button class="btn btn-save" onclick="saveData()">Save Entry</button>
+    </div>
+
+    <div class="card">
+        <h3>Recent Transactions (History)</h3>
+        <div style="overflow-x: auto;">
+            <table id="ledgerTable">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Name</th>
+                        <th>Item</th>
+                        <th>Type</th>
+                        <th>Amount</th>
+                    </tr>
+                </thead>
+                <tbody id="ledgerBody"></tbody>
+            </table>
+        </div>
+        <button class="btn btn-view" style="margin-top: 20px;" onclick="clearAll()">Clear All Records</button>
+    </div>
+</div>
+
+<script>
+    // Load Data on Start
+    window.onload = function() {
+        document.getElementById('date').valueAsDate = new Date();
+        displayData();
+    };
+
+    function saveData() {
+        const entry = {
+            type: document.getElementById('transType').value,
+            name: document.getElementById('custName').value,
+            item: document.getElementById('itemName').value,
+            amt: document.getElementById('amount').value,
+            date: document.getElementById('date').value
+        };
+
+        if(!entry.name || !entry.amt) {
+            alert("Bhai, kam se kam Naam aur Amount toh daalo!");
+            return;
+        }
+
+        // Local Storage se purana data nikalo
+        let history = JSON.parse(localStorage.getItem('myShopData')) || [];
+        
+        // Naya entry add karo
+        history.push(entry);
+        
+        // Wapas save karo
+        localStorage.setItem('myShopData', JSON.stringify(history));
+
+        alert("Data Saved Successfully!");
+        displayData();
+        
+        // Reset inputs
+        document.getElementById('custName').value = "";
+        document.getElementById('itemName').value = "";
+        document.getElementById('amount').value = "";
+    }
+
+    function displayData() {
+        let history = JSON.parse(localStorage.getItem('myShopData')) || [];
+        let tableBody = document.getElementById('ledgerBody');
+        tableBody.innerHTML = "";
+
+        history.reverse().forEach(item => {
+            let row = `<tr>
+                <td>${item.date}</td>
+                <td>${item.name}</td>
+                <td>${item.item}</td>
+                <td class="${item.type === 'Sale' ? 'badge-sale' : 'badge-purchase'}">${item.type}</td>
+                <td>₹${item.amt}</td>
+            </tr>`;
+            tableBody.innerHTML += row;
+        });
+    }
+
+    function clearAll() {
+        if(confirm("Kya aap saara data delete karna chahte hain?")) {
+            localStorage.clear();
+            displayData();
+        }
+    }
+</script>
+
+</body>
+</html>
+<div class="card" style="background: #fff3cd; border: 1px solid #ffeeba;">
+    <h3>🔎 Customer Statement (Ledger)</h3>
+    <div class="grid" style="display: flex; gap: 10px;">
+        <input type="text" id="searchName" placeholder="Type Customer Name to Filter..." onkeyup="filterLedger()">
+        <select id="fyFilter" onchange="filterLedger()" style="width: 150px;">
+            <option value="2025-26">FY 2025-26</option>
+            <option value="2026-27">FY 2026-27</option>
+        </select>
+    </div>
+    
+    <div id="statementSummary" style="margin-top: 10px; font-weight: bold; color: #856404;">
+        </div>
+</div>
+
+<script>
+    // Ye naya function hai jo search aur financial year check karega
+    function filterLedger() {
+        let searchText = document.getElementById('searchName').value.toLowerCase();
+        let selectedFY = document.getElementById('fyFilter').value;
+        let history = JSON.parse(localStorage.getItem('myShopData')) || [];
+        
+        let tableBody = document.getElementById('ledgerBody');
+        tableBody.innerHTML = "";
+
+        let totalSale = 0;
+        let totalPurchase = 0;
+
+        history.forEach(item => {
+            // Financial Year Check (Simple Date logic: April to March)
+            let itemDate = new Date(item.date);
+            let year = itemDate.getFullYear();
+            let month = itemDate.getMonth() + 1; // 0-11 hota hai
+            
+            let itemFY = (month >= 4) ? `${year}-${(year+1).toString().slice(-2)}` : `${year-1}-${year.toString().slice(-2)}`;
+
+            // Filter Condition
+            if (item.name.toLowerCase().includes(searchText) && itemFY === selectedFY) {
+                let row = `<tr>
+                    <td>${item.date}</td>
+                    <td>${item.name}</td>
+                    <td>${item.item}</td>
+                    <td class="${item.type === 'Sale' ? 'badge-sale' : 'badge-purchase'}">${item.type}</td>
+                    <td>₹${item.amt}</td>
+                </tr>`;
+                tableBody.innerHTML += row;
+
+                // Calculation for Summary
+                if(item.type === 'Sale') totalSale += parseFloat(item.amt);
+                else totalPurchase += parseFloat(item.amt);
+            }
+        });
+
+        // Summary update karein
+        document.getElementById('statementSummary').innerHTML = 
+            `Total Sale: ₹${totalSale} | Total Purchase: ₹${totalPurchase} | Balance: ₹${totalSale - totalPurchase}`;
+    }
+</script>
+<div class="card" style="border-left: 5px solid #3498db;">
+    <h3>💰 Money / Transaction Entry</h3>
+    <div class="grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <select id="transMode">
+            <option value="Sale">Sale (Bikri)</option>
+            <option value="Purchase">Purchase (Khareed)</option>
+            <option value="Cash Receipt">Cash Reciept (Aaya)</option>
+            <option value="Cash Payment">Cash Payment (Diya)</option>
+            <option value="Bank Receipt">Bank Receipt (Online Aaya)</option>
+            <option value="Bank Payment">Bank Payment (Online Diya)</option>
+        </select>
+        <input type="text" id="partyName" placeholder="Customer/Party Name">
+    </div>
+    <div class="grid" style="display: grid; grid-template-columns: 2fr 1fr; gap: 10px; margin-top:10px;">
+        <input type="number" id="transAmount" placeholder="Amount (₹)">
+        <input type="date" id="transDate">
+    </div>
+    <textarea id="remarks" placeholder="Notes (Chota detail - Optional)" style="width:100%; margin-top:10px; padding:8px; border-radius:5px; border:1px solid #ccc;"></textarea>
+    <button class="btn btn-save" onclick="saveMoneyEntry()" style="background:#2980b9;">Update Ledger</button>
+</div>
+
+<div class="card" style="background: #d4edda; color: #155724;">
+    <h4>Live Balance Status:</h4>
+    <p>Cash in Hand: <b>₹<span id="cashBal">0</span></b> | Bank Balance: <b>₹<span id="bankBal">0</span></b></p>
+</div>
+
+<script>
+    function saveMoneyEntry() {
+        const entry = {
+            mode: document.getElementById('transMode').value,
+            name: document.getElementById('partyName').value,
+            amt: parseFloat(document.getElementById('transAmount').value) || 0,
+            date: document.getElementById('transDate').value,
+            note: document.getElementById('remarks').value
+        };
+
+        if(!entry.name || entry.amt <= 0) {
+            alert("Bhai, Party ka naam aur Sahi Amount toh daalo!");
+            return;
+        }
+
+        let history = JSON.parse(localStorage.getItem('myShopData')) || [];
+        history.push(entry);
+        localStorage.setItem('myShopData', JSON.stringify(history));
+
+        alert("Hisaab Updated!");
+        location.reload(); // Balance update karne ke liye refresh
+    }
+
+    // Balance calculate karne ka function
+    function updateBalances() {
+        let history = JSON.parse(localStorage.getItem('myShopData')) || [];
+        let cash = 0;
+        let bank = 0;
+
+        history.forEach(item => {
+            let amt = parseFloat(item.amt);
+            if(item.mode === "Cash Receipt" || item.mode === "Sale") cash += amt;
+            if(item.mode === "Cash Payment" || item.mode === "Purchase") cash -= amt;
+            if(item.mode === "Bank Receipt") bank += amt;
+            if(item.mode === "Bank Payment") bank -= amt;
+        });
+
+        document.getElementById('cashBal').innerText = cash;
+        document.getElementById('bankBal').innerText = bank;
+    }
+
+    // Page load par balance dikhao
+    window.onload = function() {
+        document.getElementById('transDate').valueAsDate = new Date();
+        updateBalances();
+        displayData(); // Purana table function
+    };
+</script>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apni Shop - Ultimate Billing</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        :root { --primary: #2563eb; --success: #16a34a; --danger: #dc2626; --bg: #f8fafc; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg); margin: 0; padding: 0; }
+        .header { background: var(--primary); color: white; padding: 1rem; text-align: center; font-size: 1.5rem; font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .container { max-width: 1000px; margin: auto; padding: 15px; }
+        .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .grid-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+        input, select, textarea { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; font-size: 14px; }
+        .balance-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .bal-box { padding: 15px; border-radius: 8px; text-align: center; color: white; font-weight: bold; }
+        .btn { padding: 12px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.3s; width: 100%; }
+        .btn-add { background: var(--primary); color: white; margin-top: 10px; }
+        .btn-excel { background: #1d6f42; color: white; margin-top: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; background: white; border-radius: 8px; overflow: hidden; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+        th { background: #f1f5f9; color: #475569; }
+        .Sale, .Receipt { color: var(--success); font-weight: bold; }
+        .Purchase, .Payment { color: var(--danger); font-weight: bold; }
+        @media (max-width: 600px) { .grid-inputs { grid-template-columns: 1fr; } .balance-bar { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<div class="header">🏪 APNI SHOP BILLING</div>
+
+<div class="container">
+    <div class="balance-bar">
+        <div class="bal-box" style="background: #10b981;">CASH: ₹<span id="cashView">0</span></div>
+        <div class="bal-box" style="background: #3b82f6;">BANK: ₹<span id="bankView">0</span></div>
+    </div>
+
+    <div class="card">
+        <h3>New Transaction</h3>
+        <div class="grid-inputs">
+            <div>
+                <label>Type</label>
+                <select id="tType">
+                    <option value="Sale">Sale (Bikri)</option>
+                    <option value="Purchase">Purchase (Khareed)</option>
+                    <option value="Receipt">Receipt (Paisa Aaya)</option>
+                    <option value="Payment">Payment (Paisa Diya)</option>
+                </select>
+            </div>
+            <div>
+                <label>Customer/Party Name</label>
+                <input type="text" id="tName" placeholder="Name">
+            </div>
+            <div>
+                <label>Amount</label>
+                <input type="number" id="tAmount" placeholder="₹ 0.00">
+            </div>
+            <div>
+                <label>Payment Mode</label>
+                <select id="tMode">
+                    <option value="Cash">Cash</option>
+                    <option value="Bank">Bank (Online/Cheque)</option>
+                </select>
+            </div>
+        </div>
+        <div style="margin-top:15px;">
+            <label>Item / Remarks</label>
+            <input type="text" id="tNote" placeholder="e.g. 10kg Sugar or Bill No 101">
+        </div>
+        <input type="date" id="tDate" style="margin-top:15px;">
+        <button class="btn btn-add" onclick="addNewEntry()">Save Transaction</button>
+    </div>
+
+    <div class="card">
+        <h3>Transaction History</h3>
+        <input type="text" id="searchBox" placeholder="Search by Name or Item..." onkeyup="renderTable()">
+        <div style="overflow-x: auto;">
+            <table id="mainTable">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Name</th>
+                        <th>Type</th>
+                        <th>Amount</th>
+                        <th>Mode</th>
+                        <th>Note</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+        <button class="btn btn-excel" onclick="exportToExcel()">📥 Download Excel Report</button>
+        <button class="btn" style="background:#94a3b8; margin-top:10px;" onclick="clearData()">Reset All Data</button>
+    </div>
+</div>
+
+<script>
+    // Initialize
+    window.onload = () => {
+        document.getElementById('tDate').valueAsDate = new Date();
+        renderTable();
+    };
+
+    function addNewEntry() {
+        const entry = {
+            date: document.getElementById('tDate').value,
+            name: document.getElementById('tName').value,
+            type: document.getElementById('tType').value,
+            amount: parseFloat(document.getElementById('tAmount').value) || 0,
+            mode: document.getElementById('tMode').value,
+            note: document.getElementById('tNote').value
+        };
+
+        if(!entry.name || entry.amount <= 0) return alert("Pura details bhariye!");
+
+        let data = JSON.parse(localStorage.getItem('shopData')) || [];
+        data.push(entry);
+        localStorage.setItem('shopData', JSON.stringify(data));
+        
+        // Reset fields
+        document.getElementById('tName').value = "";
+        document.getElementById('tAmount').value = "";
+        document.getElementById('tNote').value = "";
+        
+        renderTable();
+    }
+
+    function renderTable() {
+        const data = JSON.parse(localStorage.getItem('shopData')) || [];
+        const search = document.getElementById('searchBox').value.toLowerCase();
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = "";
+
+        let cash = 0, bank = 0;
+
+        data.forEach(item => {
+            // Logic for Dashboard
+            if(item.mode === "Cash") {
+                if(item.type === "Sale" || item.type === "Receipt") cash += item.amount;
+                else cash -= item.amount;
+            } else {
+                if(item.type === "Sale" || item.type === "Receipt") bank += item.amount;
+                else bank -= item.amount;
+            }
+
+            // Search Filter
+            if(item.name.toLowerCase().includes(search) || item.note.toLowerCase().includes(search)) {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${item.date}</td>
+                        <td>${item.name}</td>
+                        <td class="${item.type}">${item.type}</td>
+                        <td>₹${item.amount}</td>
+                        <td>${item.mode}</td>
+                        <td>${item.note}</td>
+                    </tr>
+                `;
+            }
+        });
+
+        document.getElementById('cashView').innerText = cash;
+        document.getElementById('bankView').innerText = bank;
+    }
+
+    function exportToExcel() {
+        const data = JSON.parse(localStorage.getItem('shopData')) || [];
+        const ws = XLSX.utils.json_to_sheet(data);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Sales_Report");
+        XLSX.writeFile(wb, "My_Shop_Report.xlsx");
+    }
+
+    function clearData() {
+        if(confirm("Bhai, kya aap sach mein saara data udana chahte ho?")) {
+            localStorage.clear();
+            renderTable();
+        }
+    }
+</script>
+
+</body>
+</html>
